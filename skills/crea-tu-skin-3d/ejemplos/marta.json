@@ -1,0 +1,17 @@
+{
+  "nombre": "Doña Marta",
+  "altura_cm": 154,
+  "fondo": "#8a5a1f",
+  "piel": "#c98f68",
+  "cara": {"forma": "redonda", "mejillas": 0.7},
+  "cejas": {"grosor": 0.85},
+  "boca": {"labios": 1.1},
+  "pelo": {"estilo": "trenzas", "color": "#1d1a24", "largo": "pecho", "liga": "#a3263a"},
+  "cuerpo": {"complexion": 1.1},
+  "ropa": {
+    "arriba": {"tipo": "manga_larga", "color": "#f3eee6"},
+    "abajo": {"tipo": "falda", "largo": "media", "vuelo": 1.25, "color": "#a3263a"},
+    "zapatillas": {"color": "#25222f", "suela": "#25222f"}
+  },
+  "accesorios": {"sombrero": {"forma": "bombin", "color": "#3a2a22"}, "aretes": {"tipo": "punto"}}
+}

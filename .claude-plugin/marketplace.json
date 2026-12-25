@@ -1,0 +1,12 @@
+{
+  "name": "mirkovedai",
+  "description": "Skills de Mirko (@mirkovedai)",
+  "owner": {"name": "Mirko (@mirkovedai)"},
+  "plugins": [
+    {
+      "name": "crea-tu-skin-3d",
+      "source": "./",
+      "description": "Tu skin 3D a partir de una foto: imágenes, visor, modelo con animaciones y figura para imprimir."
+    }
+  ]
+}

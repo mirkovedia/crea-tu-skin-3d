@@ -1,0 +1,17 @@
+{
+  "nombre": "Amina",
+  "altura_cm": 166,
+  "fondo": "#6d3a7c",
+  "piel": "#dba077",
+  "cara": {"forma": "ovalada", "mejillas": 0.5},
+  "nariz": {"tamano": 0.9},
+  "ojos": {"color": "#4a2c18", "pestanas": 1},
+  "cejas": {"grosor": 1.1, "forma": "arqueada"},
+  "boca": {"labios": 1.2},
+  "ropa": {
+    "arriba": {"tipo": "manga_larga", "color": "#8d4a5e"},
+    "abajo": {"tipo": "vestido", "largo": "larga"},
+    "zapatillas": {"color": "#f3eee6"}
+  },
+  "accesorios": {"velo": {"color": "#e8d9c4"}}
+}

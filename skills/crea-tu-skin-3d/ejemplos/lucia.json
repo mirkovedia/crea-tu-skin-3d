@@ -1,0 +1,19 @@
+{
+  "nombre": "Lucía",
+  "altura_cm": 158,
+  "fondo": "#3f3a86",
+  "piel": "#f2c7a8",
+  "cara": {"forma": "corazon", "mejillas": 0.75, "pecas": 0.8},
+  "nariz": {"tamano": 0.75, "ancho": 0.8},
+  "ojos": {"tamano": 1.2, "color": "#3f7a52", "pestanas": 1},
+  "cejas": {"grosor": 0.7},
+  "boca": {"labios": 1.05},
+  "pelo": {"estilo": "trenzas", "color": "#b5522a", "largo": "pecho", "liga": "#2fb3a8"},
+  "cuerpo": {"complexion": 0.9},
+  "ropa": {
+    "arriba": {"tipo": "polera", "color": "#fbf6ee", "estampado": {"icono": "estrella", "color": "#e0486a", "tamano": "grande"}},
+    "abajo": {"tipo": "falda", "color": "#e0486a"},
+    "zapatillas": {"color": "#2fb3a8", "medias": "#fbf6ee"}
+  },
+  "accesorios": {}
+}

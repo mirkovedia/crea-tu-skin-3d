@@ -1,0 +1,10 @@
+{
+  "name": "crea-tu-skin-3d",
+  "version": "1.1.0",
+  "description": "Crea la skin 3D de una persona, estilo muñeco de vinilo, a partir de su foto: imágenes, visor, modelo GLB con animaciones y figura STL para imprimir.",
+  "author": {"name": "Mirko (@mirkovedai)", "url": "https://www.instagram.com/mirkovedai"},
+  "homepage": "https://github.com/mirkovedia/crea-tu-skin-3d",
+  "repository": "https://github.com/mirkovedia/crea-tu-skin-3d",
+  "license": "MIT",
+  "keywords": ["avatar", "3d", "skin", "stl", "glb"]
+}

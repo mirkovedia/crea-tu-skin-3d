@@ -1,0 +1,19 @@
+{
+  "nombre": "Kofi",
+  "altura_cm": 182,
+  "fondo": "#8c2f3f",
+  "piel": "#7a4a2f",
+  "cara": {"forma": "cuadrada", "mejillas": 0.25},
+  "nariz": {"tamano": 1.05, "ancho": 1.2},
+  "cejas": {"grosor": 1.15, "forma": "recta"},
+  "boca": {"labios": 1.35},
+  "barba": {"tipo": "candado"},
+  "pelo": {"estilo": "afro", "color": "#1a1414"},
+  "cuerpo": {"complexion": 1.08},
+  "ropa": {
+    "arriba": {"tipo": "manga_larga", "color": "#f3eee6", "estampado": {"texto": "MIX", "color": "#25222f", "tamano": "grande"}},
+    "abajo": {"tipo": "pantalon", "color": "#2f2c3a", "franjas": "#f2b01e"},
+    "zapatillas": {"color": "#c4243b"}
+  },
+  "accesorios": {"audifonos": "vincha", "color_audifonos": "#f2b01e"}
+}

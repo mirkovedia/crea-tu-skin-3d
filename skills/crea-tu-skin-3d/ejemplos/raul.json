@@ -1,0 +1,20 @@
+{
+  "nombre": "Don Raúl",
+  "altura_cm": 170,
+  "fondo": "#27466e",
+  "piel": "#c98f68",
+  "cara": {"forma": "redonda", "mejillas": 0.55},
+  "nariz": {"tamano": 1.25, "ancho": 1.1},
+  "orejas": 1.15,
+  "ojos": {"tamano": 0.9},
+  "cejas": {"grosor": 1.35, "color": "#a9a4a0"},
+  "barba": {"tipo": "bigote", "color": "#c9c4be"},
+  "pelo": {"estilo": "lado", "color": "#b9b4ae", "volumen": 0.75, "entradas": 14},
+  "cuerpo": {"complexion": 1.22},
+  "ropa": {
+    "arriba": {"tipo": "polera", "color": "#2f7d5b"},
+    "abajo": {"tipo": "short", "color": "#c9b48c"},
+    "zapatillas": {"color": "#5a3a28", "suela": "#e9dcc6"}
+  },
+  "accesorios": {"lentes": {"forma": "cuadrados", "color": "#2a2024"}}
+}

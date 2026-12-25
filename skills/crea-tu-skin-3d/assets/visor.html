@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__NOMBRE__</title>
+<meta name="claude:search" content="Visor 3D de un personaje estilo muñeco. Se gira y se acerca con el dedo o el mouse, se elige un gesto animado y se cambia el color de la ropa. También: avatar, skin, mascota, character viewer.">
+<link rel="stylesheet" onerror="event.stopPropagation()" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--fondo:__FONDO__;--noche:color-mix(in srgb,__FONDO__ 45%,#0b0712);--crema:#fdf1e3;--sol:#ffc145}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noche);color:var(--crema);font:500 16px/1.4 "Space Grotesk",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#escena{position:fixed;inset:0;overflow:hidden;background:radial-gradient(90% 75% at 50% 44%,color-mix(in srgb,var(--fondo) 88%,#fff) 0,var(--fondo) 55%,var(--noche) 115%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px}
+canvas:active{cursor:grabbing}
+header{position:absolute;left:24px;top:20px;right:24px;pointer-events:none}
+h1{margin:0;font-weight:700;font-size:40px;line-height:1;letter-spacing:-.03em;overflow-wrap:anywhere}
+header p{margin:8px 0 0;font-size:15px;opacity:.8}header p+p{margin-top:4px}
+button{flex:none;font:500 15px/1 "Space Grotesk",system-ui,sans-serif;color:var(--crema);background:color-mix(in srgb,var(--noche) 88%,transparent);border:0;border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer;white-space:nowrap}
+button[aria-pressed=true]{background:var(--sol);color:#1e112f}
+:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+#gestos{position:absolute;left:0;right:0;bottom:max(16px,env(safe-area-inset-bottom));display:flex;gap:8px;overflow-x:auto;padding:4px 16px;scrollbar-width:none}
+#gestos::before,#gestos::after{content:"";margin:auto}
+#ropa{position:absolute;left:0;right:0;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 56px);display:flex;justify-content:center;border:0;margin:0;padding:0}
+#ropa legend{position:absolute;clip-path:inset(50%)}
+#ropa label{display:grid;place-items:center;width:44px;height:44px;cursor:pointer}
+#ropa input{appearance:none;margin:0;width:30px;height:30px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 2px #fdf1e35c;cursor:pointer}
+#ropa input:checked{box-shadow:0 0 0 3px var(--noche),0 0 0 6px var(--sol)}
+#aviso{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max-content;max-width:min(300px,86vw);background:var(--noche);border-radius:22px;padding:14px 22px;text-align:center}
+.t{display:none}@media(hover:none){.m{display:none}.t{display:inline}}
+@media(max-width:640px){header{left:16px;top:16px}h1{font-size:34px}}
+</style>
+</head>
+<body>
+<main id="escena">
+  <canvas id="c" tabindex="0" role="img" aria-label="Personaje 3D. Usa las flechas para girarlo y los signos más y menos para acercarlo."></canvas>
+  <header><h1>__NOMBRE__</h1><p><span class="m">Arrastra para girarlo, rueda para acercarlo</span><span class="t">Arrastra para girarlo, pellizca para acercarlo</span></p>__CREDITO__</header>
+  <fieldset id="ropa"><legend>Color de la ropa</legend></fieldset>
+  <nav id="gestos" aria-label="Gesto"></nav>
+  <div id="aviso" role="status">Cargando…</div>
+</main>
+<script>addEventListener('error', e => { const l = document.getElementById('aviso'); if (l) l.textContent = e.target === window ? 'Este navegador no pudo abrir el visor 3D. Prueba con Chrome o Safari al día.' : 'El visor necesita internet. Revisa tu conexión y vuelve a abrirlo.'; }, true)</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<script id="modelo" type="text/plain">__MODELO__</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+const INFO = "__INFO__";
+const $ = s => document.querySelector(s), escena = $('#escena'), canvas = $('#c');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches, foto = new URLSearchParams(location.search).has('still');
+const { damp, clamp, lerp } = THREE.MathUtils;
+const GESTOS = [['Saludo', 'Saludo', -.12], ['Explicando', 'Explicando', .1], ['Baile', 'Baile', .15], ['Pulgar', 'Pulgar arriba', .1], ['Caminando', 'Caminando', .75], ['Relajado', 'Relajado', .35]];
+$('#gestos').innerHTML = GESTOS.map(([k, n]) => `<button data-g="${k}" aria-pressed="false">${n}</button>`).join('');
+$('#ropa').insertAdjacentHTML('beforeend', INFO.colores.map(([c, m], i) => `<label><input type="radio" name="ropa" id="ropa-${i}" value="${m}" aria-label="Color ${i + 1}" style="--c:${c}"${i ? '' : ' checked'}></label>`).join(''));
+
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: foto });
+renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.32; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const mundo = new THREE.Scene(), camara = new THREE.PerspectiveCamera(26, 1, 1, 90), giro = new THREE.Group(); mundo.add(giro);
+const clave = new THREE.DirectionalLight('#ffe2c0', 2.7); clave.position.set(-4.5, 9, 10); clave.castShadow = true; clave.shadow.mapSize.set(1024, 1024); clave.shadow.bias = -.0004; clave.shadow.normalBias = .03; clave.shadow.intensity = .72; Object.assign(clave.shadow.camera, { left: -5, right: 5, top: 7.5, bottom: -4, near: 2, far: 30 });
+const contra = new THREE.DirectionalLight(INFO.contra, 2.1); contra.position.set(6, 6, -8); mundo.add(clave, contra, new THREE.HemisphereLight('#e6dcff', '#8a5160', 1.5));
+{ // cajas de luz para los reflejos
+  const s = new THREE.Scene(), caja = (x, y, z, w, h, c, i) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(i), side: THREE.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
+  s.add(new THREE.Mesh(new THREE.SphereGeometry(12, 32, 16), new THREE.MeshBasicMaterial({ color: '#2b2438', side: THREE.BackSide }))); caja(-4, 5, 5, 3.4, 3.4, '#fff0dc', 9); caja(5, 2, 3, 1.4, 5, '#f1ecff', 2.5); caja(5, 3, -4, 2, 5, INFO.contra, 5); caja(-5, 2, -4, 1.6, 5, '#ffb48a', 4);
+  const g = new THREE.PMREMGenerator(renderer); mundo.environment = g.fromScene(s, .02).texture; mundo.environmentIntensity = .32; g.dispose();
+}
+const tarima = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 2.6, .22, 72), new THREE.MeshStandardMaterial({ color: new THREE.Color(INFO.fondo).lerp(new THREE.Color('#fff'), .07), roughness: .8 })); tarima.position.y = -.11; tarima.receiveShadow = true; giro.add(tarima);
+function suaviza(m, piel) { // la luz pasa un poco la sombra en la piel; los rincones no brillan
+  m.onBeforeCompile = s => { let f = s.fragmentShader.replace('#include <lights_fragment_end>', '#include <lights_fragment_end>\n float rincon = vColor.a * vColor.a; reflectedLight.directSpecular *= rincon; reflectedLight.indirectSpecular *= rincon;' + (piel ? '\n reflectedLight.indirectDiffuse += vec3(.95, .92, .92) * BRDF_Lambert(material.diffuseColor);' : ''));
+    if (piel) f = f.replace('#include <lights_physical_pars_fragment>', THREE.ShaderChunk.lights_physical_pars_fragment.replace('vec3 irradiance = dotNL * directLight.color;', 'vec3 wr = vec3(.30,.17,.12); vec3 wn = saturate((dot(geometryNormal, directLight.direction) + wr) / ((1.0 + wr) * (1.0 + wr))); vec3 irradiance = dotNL * directLight.color; vec3 irrDiff = wn * directLight.color;').replace('reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );', 'reflectedLight.directDiffuse += irrDiff * BRDF_Lambert( material.diffuseColor );'));
+    s.fragmentShader = f; };
+  m.customProgramCacheKey = () => 'rincon' + !!piel;
+}
+let mezcla, modelo, accion, gesto = 'Saludo'; const mats = {}, huesos = {}, acciones = {};
+const st = { giro: -.12, alto: .08, zoom: 1 }, meta = { ...st }, mira = { x: 0, y: 0, tx: 0, ty: 0 };
+function hacer(n, f = quieto ? 0 : .4) { const a = acciones[n]; if (!a) return; gesto = n; if (a !== accion) { a.reset().setEffectiveWeight(1).play(); if (accion) f ? accion.crossFadeTo(a, f, false) : accion.stop(); accion = a; } const v = GESTOS.find(g => g[0] === n)[2], tau = Math.PI * 2; meta.giro = v + Math.round((st.giro - v) / tau) * tau; meta.zoom = 1; meta.alto = .08; document.querySelectorAll('#gestos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === n)); }
+let cuadro = null;
+function ubicar() {
+  const w = escena.clientWidth, h = escena.clientHeight, t = Math.tan(13 * Math.PI / 180), arriba = 84, abajo = 120, sitio = Math.max(160, h - arriba - abajo), z = st.zoom, cerca = THREE.MathUtils.smoothstep(z, 1, 2.6);
+  const medida = cuadro ? Math.max(cuadro[0], cuadro[1] * h / w) : Math.max(ALTO * h / sitio, 5.2 * h / w), d = medida / 2 / t / z, y = cuadro ? cuadro[2] : lerp(ALTO / 2 - .05, 4.95, cerca) - (abajo - arriba) / 2 / h * medida / z;
+  camara.position.set(0, y + Math.sin(st.alto) * d, Math.cos(st.alto) * d); camara.lookAt(0, y, 0); camara.near = Math.max(1, d - 12); camara.far = d + 20; camara.updateProjectionMatrix();
+}
+function medir() { const w = escena.clientWidth, h = escena.clientHeight; renderer.setSize(w, h, false); camara.aspect = w / h; camara.updateProjectionMatrix(); }
+let ALTO = 6.8; const q = new THREE.Quaternion(), e = new THREE.Euler();
+function dibujar(dt) { mezcla.update(dt); const f = Math.cos(st.giro) > .1 && gesto !== 'Baile' ? 1 : 0; mira.x += (mira.tx * f - mira.x) * .07; mira.y += (mira.ty * f - mira.y) * .07; huesos.Head.quaternion.multiply(q.setFromEuler(e.set(mira.y * .16, mira.x * .26, 0, 'YXZ'))); giro.rotation.y = st.giro; ubicar(); renderer.render(mundo, camara); }
+const bin = atob($('#modelo').textContent.trim()), datos = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) datos[i] = bin.charCodeAt(i); $('#modelo').remove();
+new GLTFLoader().parseAsync(datos.buffer, '').then(g => {
+  modelo = g.scene; const caja = new THREE.Box3().setFromObject(modelo); let y = 0; modelo.traverse(o => { if (o.isBone) huesos[o.name] = o; }); const pie = new THREE.Vector3(); huesos.Head.getWorldPosition(pie); const S = 4 / pie.y; modelo.scale.setScalar(S);
+  modelo.traverse(o => { if (!o.isMesh) return; const m = o.material; mats[m.name] = m; o.frustumCulled = false; o.castShadow = !/brillo|ojos|boca|cejas|vidrio|estampado/.test(m.name); o.receiveShadow = !/brillo|vidrio/.test(m.name); if (m.vertexColors) suaviza(m, m.name === 'piel'); if (m.name === 'boca') m.envMapIntensity = .1; });
+  giro.add(modelo); mezcla = new THREE.AnimationMixer(modelo); for (const c of g.animations) acciones[c.name] = mezcla.clipAction(c);
+  hacer('Saludo', 0); Object.assign(st, meta); medir(); $('#aviso').remove(); window.listo = true; if (!foto) renderer.setAnimationLoop(paso);
+}).catch(err => { window.fallo = String(err); $('#aviso').textContent = 'No se pudo cargar el personaje. Recarga la página.'; console.error(err); });
+const reloj = new THREE.Clock(); let lento = .016, van = 0, nit = Math.min(devicePixelRatio, 2);
+function paso() { const c = reloj.getDelta(), dt = Math.min(c, .05); lento = lento * .96 + c * .04; if (++van > 90 && lento > .034 && nit > 1) { nit = Math.max(1, nit - .35); renderer.setPixelRatio(nit); medir(); van = 0; } for (const n in st) st[n] = quieto ? meta[n] : damp(st[n], meta[n], 7, dt); dibujar(quieto ? 0 : dt); }
+new ResizeObserver(() => { medir(); if (modelo) dibujar(0); }).observe(escena);
+window.captura = (o = {}) => { cuadro = o.cuadro || null; if (o.gesto) hacer(o.gesto, 0); Object.assign(meta, o.meta || {}); Object.assign(st, meta); mira.x = mira.y = 0; mezcla.setTime(o.t || 0); dibujar(0); };
+const dedos = new Map(); let pinza = 0;
+canvas.addEventListener('pointerdown', ev => { canvas.setPointerCapture(ev.pointerId); dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); pinza = 0; });
+canvas.addEventListener('pointermove', ev => { const r = canvas.getBoundingClientRect(); mira.tx = clamp((ev.clientX - r.left) / r.width * 2 - 1, -1, 1); mira.ty = clamp((ev.clientY - r.top) / r.height * 2 - .8, -.6, .8); const p = dedos.get(ev.pointerId); if (!p) return; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; dedos.set(ev.pointerId, [ev.clientX, ev.clientY]); if (dedos.size === 1) { meta.giro += dx * .0085; meta.alto = clamp(meta.alto + dy * .004, -.02, .75); } else { const [a, b] = [...dedos.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinza) meta.zoom = clamp(meta.zoom * d / pinza, .85, 3.4); pinza = d; } });
+for (const t of ['pointerup', 'pointercancel']) canvas.addEventListener(t, ev => { dedos.delete(ev.pointerId); pinza = 0; });
+canvas.addEventListener('wheel', ev => { ev.preventDefault(); meta.zoom = clamp(meta.zoom * Math.exp(-ev.deltaY * .0012), .85, 3.4); }, { passive: false });
+canvas.addEventListener('keydown', ev => { const k = { ArrowLeft: ['giro', -.3], ArrowRight: ['giro', .3], ArrowUp: ['alto', .12], ArrowDown: ['alto', -.12], '+': ['zoom', .25], '=': ['zoom', .25], '-': ['zoom', -.25] }[ev.key]; if (!k) return; ev.preventDefault(); meta[k[0]] += k[1]; meta.zoom = clamp(meta.zoom, .85, 3.4); meta.alto = clamp(meta.alto, -.02, .75); });
+$('#gestos').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && modelo) { hacer(b.dataset.g); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: quieto ? 'auto' : 'smooth' }); } });
+$('#ropa').addEventListener('change', ev => { if (mats.arriba) mats.arriba.color.set(ev.target.value); });
+</script>
+</body>
+</html>
